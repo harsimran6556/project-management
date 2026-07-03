@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Program Ledger — 5 Projects, Week by Week</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEEE7;
+    --paper-alt:#E1E4D9;
+    --card:#FAF9F4;
+    --ink:#20302A;
+    --ink-soft:#5B6B63;
+    --line:#C8CDBC;
+    --line-soft:#D7DACC;
+    --copper:#B5622A;
+    --copper-dark:#8C4A1F;
+    --azure:#3E6C8E;
+    --azure-dark:#2C4E68;
+    --gold:#B8862F;
+    --gold-dark:#8E6720;
+    --teal:#3F7A6C;
+    --teal-dark:#2C5A4F;
+    --maroon:#8B4A52;
+    --maroon-dark:#69353C;
+    --radius:2px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:28px 28px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:48px 24px 96px;
+  }
+
+
+  .masthead{
+    border-bottom:3px solid var(--ink);
+    padding-bottom:22px;
+    margin-bottom:36px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .masthead-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 8px;
+  }
+  .masthead h1{
+    font-family:'Zilla Slab',serif;
+    font-weight:700;
+    font-size:42px;
+    line-height:1.05;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .masthead-meta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:right;
+    line-height:1.7;
+  }
+  .masthead-meta strong{color:var(--ink);}
+
+  .board{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+  }
+
+  .tabs{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding-top:6px;
+    flex:0 0 220px;
+  }
+
+  .tab{
+    position:relative;
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-right:none;
+    border-radius:var(--radius) 0 0 var(--radius);
+    padding:14px 16px 14px 18px;
+    cursor:pointer;
+    text-align:left;
+    font-family:'Inter',sans-serif;
+    transform:translateX(0);
+    transition:transform .18s ease, background .18s ease, box-shadow .18s ease;
+    border-left:6px solid var(--tab-accent, var(--copper));
+  }
+  .tab:hover{transform:translateX(4px);}
+  .tab .tab-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.08em;
+    display:block;
+    margin-bottom:3px;
+  }
+  .tab .tab-name{
+    font-weight:600;
+    font-size:15px;
+    display:block;
+    margin-bottom:8px;
+  }
+  .tab .tab-progress-track{
+    height:4px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .tab .tab-progress-fill{
+    height:100%;
+    background:var(--tab-accent, var(--copper));
+    width:0%;
+    transition:width .25s ease;
+  }
+  .tab.active{
+    background:var(--card);
+    transform:translateX(10px);
+    box-shadow:-2px 0 0 var(--card);
+    z-index:2;
+  }
+
+  .panel{
+    flex:1;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:0 var(--radius) var(--radius) var(--radius);
+    padding:34px 38px 38px;
+    min-width:0;
+  }
+
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    margin-bottom:26px;
+  }
+  .panel-head h2{
+    font-family:'Zilla Slab',serif;
+    font-size:28px;
+    margin:0 0 6px;
+    font-weight:700;
+  }
+  .panel-tagline{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:52ch;
+  }
+  .panel-dates{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    text-align:right;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .panel-dates strong{
+    display:block;
+    color:var(--ink);
+    font-size:13px;
+    margin-bottom:3px;
+  }
+
+  .overall{
+    margin-bottom:30px;
+  }
+  .overall-label{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:6px;
+  }
+  .overall-track{
+    height:8px;
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .overall-fill{
+    height:100%;
+    width:0%;
+    background:var(--panel-accent, var(--copper));
+    transition:width .3s ease;
+  }
+
+
+  .weeks{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:20px;
+  }
+
+  .week{
+    position:relative;
+    background:var(--paper);
+    border:1px dashed var(--line);
+    border-radius:3px;
+    padding:20px 18px 18px;
+  }
+  .week-stamp{
+    position:absolute;
+    top:10px;
+    right:14px;
+    font-family:'Zilla Slab',serif;
+    font-weight:700;
+    font-size:44px;
+    color:var(--panel-accent, var(--copper));
+    opacity:.14;
+    line-height:1;
+    transform:rotate(-6deg);
+    pointer-events:none;
+  }
+  .week-head{
+    margin-bottom:14px;
+  }
+  .week-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--panel-accent-dark, var(--copper-dark));
+    font-weight:600;
+    display:inline-block;
+    margin-bottom:4px;
+  }
+  .week-dates{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  .task-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    font-size:13.8px;
+    line-height:1.4;
+  }
+  .task input[type=checkbox]{
+    appearance:none;
+    -webkit-appearance:none;
+    width:15px;
+    height:15px;
+    min-width:15px;
+    margin-top:2px;
+    border:1.5px solid var(--ink-soft);
+    border-radius:3px;
+    cursor:pointer;
+    position:relative;
+    background:var(--card);
+  }
+  .task input[type=checkbox]:checked{
+    background:var(--panel-accent, var(--copper));
+    border-color:var(--panel-accent, var(--copper));
+  }
+  .task input[type=checkbox]:checked::after{
+    content:"";
+    position:absolute;
+    left:4px;
+    top:1px;
+    width:4px;
+    height:8px;
+    border:solid var(--card);
+    border-width:0 2px 2px 0;
+    transform:rotate(40deg);
+  }
+  .task label{
+    cursor:pointer;
+  }
+  .task input[type=checkbox]:checked + label{
+    color:var(--ink-soft);
+    text-decoration:line-through;
+    text-decoration-color:var(--line);
+  }
+
+  .week-progress{
+    margin-top:14px;
+    height:3px;
+    background:var(--line-soft);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .week-progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--panel-accent, var(--copper));
+    transition:width .25s ease;
+  }
+
+  footer{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  @media (max-width: 900px){
+    .weeks{grid-template-columns:1fr;}
+    .masthead h1{font-size:32px;}
+  }
+  @media (max-width: 720px){
+    .board{flex-direction:column;}
+    .tabs{flex-direction:row;flex-wrap:wrap;padding-top:0;}
+    .tab{
+      border-radius:var(--radius);
+      border-right:1px solid var(--line);
+      flex:1 1 45%;
+    }
+    .tab.active{transform:translateY(0);box-shadow:none;}
+    .panel{border-radius:var(--radius);}
+    .panel-dates{text-align:left;}
+  }
+
+  :focus-visible{
+    outline:2px solid var(--azure);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <p class="masthead-eyebrow">Program Ledger · Q3 Cycle</p>
+      <h1>Five Projects, Four Weeks Each</h1>
+    </div>
+    <div class="masthead-meta">
+      Program start: <strong>June 15</strong><br>
+      Program close: <strong>July 12</strong><br>
+      Cadence: <strong>Weekly checkpoints</strong>
+    </div>
+  </div>
+
+  <div class="board">
+    <nav class="tabs" id="tabs"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+
+  <footer>
+    <span>Check off tasks as they're completed — progress bars update live.</span>
+    <span>5 projects · 20 weekly checkpoints total</span>
+  </footer>
+
+</div>
+
+<script>
+const PROJECTS = [
+  {
+    id:'website',
+    name:'Website Redesign',
+    tagline:'Rebuild the marketing site on a new information architecture and design system.',
+    accent:'copper', accentDark:'copper-dark',
+    weeks:[
+      { label:'Week 1', dates:'Jun 15 – 21', tasks:[
+        'Run discovery & stakeholder interviews',
+        'Audit current site analytics and drop-off points',
+        'Define the new information architecture',
+        'Draft moodboard and style tiles'
+      ]},
+      { label:'Week 2', dates:'Jun 22 – 28', tasks:[
+        'Wireframe key templates (home, listing, detail)',
+        'Complete content inventory and copy outline',
+        'Review wireframes with stakeholders',
+        'Finalize sitemap'
+      ]},
+      { label:'Week 3', dates:'Jun 29 – Jul 5', tasks:[
+        'Design high-fidelity UI in Figma',
+        'Build out core design system components',
+        'Prototype the primary user flow',
+        'Run usability testing with 5 users'
+      ]},
+      { label:'Week 4', dates:'Jul 6 – 12', tasks:[
+        'Prepare developer handoff and spec docs',
+        'QA build against design',
+        'Fix visual bugs found in QA',
+        'Sign off on launch readiness'
+      ]}
+    ]
+  },
+  {
+    id:'app',
+    name:'Mobile App Launch',
+    tagline:'Ship v1 of the mobile app to a closed beta, then public release.',
+    accent:'azure', accentDark:'azure-dark',
+    weeks:[
+      { label:'Week 1', dates:'Jun 15 – 21', tasks:[
+        'Finalize v1 feature scope',
+        'Set up App Store and Play Store listings',
+        'Configure analytics and crash reporting',
+        'Begin beta tester recruitment'
+      ]},
+      { label:'Week 2', dates:'Jun 22 – 28', tasks:[
+        'Build the onboarding flow',
+        'Integrate push notifications',
+        'Run internal QA on core flows',
+        'Prepare the beta build'
+      ]},
+      { label:'Week 3', dates:'Jun 29 – Jul 5', tasks:[
+        'Ship closed beta to test group',
+        'Collect and triage feedback',
+        'Fix priority bugs',
+        'Localize store listing copy'
+      ]},
+      { label:'Week 4', dates:'Jul 6 – 12', tasks:[
+        'Run final regression testing',
+        'Submit build for app store review',
+        'Prepare launch announcement assets',
+        'Go live and monitor crash dashboards'
+      ]}
+    ]
+  },
+  {
+    id:'campaign',
+    name:'Marketing Campaign',
+    tagline:'Plan and run the Q3 product push across paid, email, and social.',
+    accent:'gold', accentDark:'gold-dark',
+    weeks:[
+      { label:'Week 1', dates:'Jun 15 – 21', tasks:[
+        'Define campaign goals and KPIs',
+        'Segment target audiences',
+        'Draft core messaging pillars',
+        'Book media placements'
+      ]},
+      { label:'Week 2', dates:'Jun 22 – 28', tasks:[
+        'Produce creative assets (video, banners)',
+        'Write the email nurture sequence',
+        'Build and QA the landing page',
+        'Hold internal creative review'
+      ]},
+      { label:'Week 3', dates:'Jun 29 – Jul 5', tasks:[
+        'Launch paid social and search ads',
+        'Send email wave 1',
+        'Monitor early performance daily',
+        'A/B test ad creative variants'
+      ]},
+      { label:'Week 4', dates:'Jul 6 – 12', tasks:[
+        'Shift spend toward top performers',
+        'Send email wave 2 (retargeting)',
+        'Compile mid-campaign performance report',
+        'Plan the final push'
+      ]}
+    ]
+  },
+  {
+    id:'inventory',
+    name:'Inventory Management System',
+    tagline:'Replace manual stock tracking with a barcode-driven inventory system.',
+    accent:'teal', accentDark:'teal-dark',
+    weeks:[
+      { label:'Week 1', dates:'Jun 15 – 21', tasks:[
+        'Gather requirements with the warehouse team',
+        'Map the current stock workflow',
+        'Evaluate barcode scanner hardware',
+        'Define the database schema'
+      ]},
+      { label:'Week 2', dates:'Jun 22 – 28', tasks:[
+        'Build the inventory database and API',
+        'Implement barcode scan-in / scan-out flow',
+        'Build low-stock alert logic',
+        'Demo progress to the ops team'
+      ]},
+      { label:'Week 3', dates:'Jun 29 – Jul 5', tasks:[
+        'Pilot the system in one warehouse zone',
+        'Train pilot users',
+        'Log issues and edge cases',
+        'Refine the reporting dashboard'
+      ]},
+      { label:'Week 4', dates:'Jul 6 – 12', tasks:[
+        'Roll out to remaining zones',
+        'Migrate historical stock data',
+        'Finalize training materials',
+        'Provide go-live support and monitoring'
+      ]}
+    ]
+  },
+  {
+    id:'onboarding',
+    name:'Client Onboarding Portal',
+    tagline:'Give new clients a self-serve portal to set up accounts and documents.',
+    accent:'maroon', accentDark:'maroon-dark',
+    weeks:[
+      { label:'Week 1', dates:'Jun 15 – 21', tasks:[
+        'Map the current onboarding journey',
+        'Interview support team on pain points',
+        'Define the portal MVP scope',
+        'Wireframe key screens'
+      ]},
+      { label:'Week 2', dates:'Jun 22 – 28', tasks:[
+        'Build account setup and document upload flow',
+        'Integrate e-signature provider',
+        'Draft help center articles',
+        'Hold internal design/build review'
+      ]},
+      { label:'Week 3', dates:'Jun 29 – Jul 5', tasks:[
+        'Connect portal to CRM',
+        'Set up automated welcome sequence',
+        'Run the flow with 3 pilot clients',
+        'Iterate on pilot feedback'
+      ]},
+      { label:'Week 4', dates:'Jul 6 – 12', tasks:[
+        'Polish UI and error states',
+        'Train the customer success team',
+        'Prepare launch communications to clients',
+        'Full rollout and monitor completion rates'
+      ]}
+    ]
+  }
+];
+
+// build task ids + in-memory completion state
+PROJECTS.forEach(p=>{
+  p.weeks.forEach((w,wi)=>{
+    w.tasks = w.tasks.map((t,ti)=>({ text:t, done:false, id:`${p.id}-w${wi}-t${ti}` }));
+  });
+});
+
+let activeId = PROJECTS[0].id;
+
+const tabsEl = document.getElementById('tabs');
+const panelEl = document.getElementById('panel');
+
+function projectProgress(p){
+  let total=0, done=0;
+  p.weeks.forEach(w=>w.tasks.forEach(t=>{total++; if(t.done)done++;}));
+  return total ? Math.round(done/total*100) : 0;
+}
+function weekProgress(w){
+  const total=w.tasks.length;
+  const done=w.tasks.filter(t=>t.done).length;
+  return total ? Math.round(done/total*100) : 0;
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = PROJECTS.map((p,i)=>`
+    <button class="tab ${p.id===activeId?'active':''}" style="--tab-accent:var(--${p.accent})" data-id="${p.id}">
+      <span class="tab-num">PROJECT ${String(i+1).padStart(2,'0')}</span>
+      <span class="tab-name">${p.name}</span>
+      <span class="tab-progress-track"><span class="tab-progress-fill" style="width:${projectProgress(p)}%"></span></span>
+    </button>
+  `).join('');
+  tabsEl.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeId = btn.dataset.id; renderAll(); });
+  });
+}
+
+function renderPanel(){
+  const p = PROJECTS.find(x=>x.id===activeId);
+  panelEl.style.setProperty('--panel-accent', `var(--${p.accent})`);
+  panelEl.style.setProperty('--panel-accent-dark', `var(--${p.accentDark})`);
+
+  panelEl.innerHTML = `
+    <div class="panel-head">
+      <div>
+        <h2>${p.name}</h2>
+        <p class="panel-tagline">${p.tagline}</p>
+      </div>
+      <div class="panel-dates">
+        <strong>Jun 15 – Jul 12</strong>
+        4-week delivery window
+      </div>
+    </div>
+
+    <div class="overall">
+      <div class="overall-label"><span>Overall progress</span><span id="overall-pct">${projectProgress(p)}%</span></div>
+      <div class="overall-track"><div class="overall-fill" id="overall-fill" style="width:${projectProgress(p)}%"></div></div>
+    </div>
+
+    <div class="weeks">
+      ${p.weeks.map((w,wi)=>`
+        <div class="week">
+          <span class="week-stamp">${wi+1}</span>
+          <div class="week-head">
+            <span class="week-label">${w.label}</span>
+            <span class="week-dates">${w.dates}</span>
+          </div>
+          <ul class="task-list">
+            ${w.tasks.map(t=>`
+              <li class="task">
+                <input type="checkbox" id="${t.id}" ${t.done?'checked':''} data-id="${t.id}">
+                <label for="${t.id}">${t.text}</label>
+              </li>
+            `).join('')}
+          </ul>
+          <div class="week-progress"><div class="week-progress-fill" data-week="${wi}" style="width:${weekProgress(w)}%"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  panelEl.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const [pid, wpart, tpart] = cb.dataset.id.split('-');
+      const wi = parseInt(wpart.slice(1));
+      const ti = parseInt(tpart.slice(1));
+      const proj = PROJECTS.find(x=>x.id===activeId);
+      proj.weeks[wi].tasks[ti].done = cb.checked;
+
+      panelEl.querySelector(`.week-progress-fill[data-week="${wi}"]`).style.width = weekProgress(proj.weeks[wi])+'%';
+     
+      document.getElementById('overall-fill').style.width = projectProgress(proj)+'%';
+      document.getElementById('overall-pct').textContent = projectProgress(proj)+'%';
+    
+      renderTabs();
+    });
+  });
+}
+
+function renderAll(){
+  renderTabs();
+  renderPanel();
+}
+
+renderAll();
+</script>
+</body>
+</html>
